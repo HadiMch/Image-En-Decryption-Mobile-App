@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
+import 'password_verifier.dart';
 import 'lock_screen.dart';
 
 class PasswordSetupScreen extends StatefulWidget {
@@ -30,13 +30,14 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
 
   Future<void> _loadStatus() async {
     final pass = await _storage.read(key: 'appPassword');
-    setState(() async {
+    final biometricEnabled =
+        (await _storage.read(key: 'biometricEnabled')) == 'true';
+    if (!mounted) return;
+    setState(() {
       _passSet = pass != null;
-      _bioEnabled = (await _storage.read(key: 'biometricEnabled')) == 'true';
+      _bioEnabled = biometricEnabled;
     });
   }
-
-  String _hash(String text) => sha256.convert(utf8.encode(text)).toString();
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -48,8 +49,14 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
 
     setState(() => _isSaving = true);
 
-    await _storage.write(key: 'appPassword', value: _hash(_passCtrl.text));
-    await _storage.write(key: 'biometricEnabled', value: _bioEnabled.toString());
+    final passwordHash =
+        await compute(hashPasswordInBackground, _passCtrl.text);
+    await _storage.write(key: 'appPassword', value: passwordHash);
+    await _storage.write(
+      key: 'biometricEnabled',
+      value: _bioEnabled.toString(),
+    );
+    if (!mounted) return;
     _gotoLock();
   }
 
@@ -109,7 +116,12 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
           TextButton(
             onPressed: () async {
               final stored = await _storage.read(key: 'appPassword');
-              Navigator.pop(context, _hash(ctrl.text) == stored);
+              final valid = stored != null &&
+                  await compute(verifyPasswordInBackground, {
+                    'password': ctrl.text,
+                    'encoded': stored,
+                  });
+              if (context.mounted) Navigator.pop(context, valid);
             },
             child: const Text('Confirm'),
           ),
@@ -118,7 +130,15 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
     )) ?? false;
   }
 
-  void _msg(String msg) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  @override
+  void dispose() {
+    _passCtrl.dispose();
+    _confirmCtrl.dispose();
+    super.dispose();
+  }
+
+  void _msg(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   Widget _field(String label, TextEditingController ctrl, {bool isConfirm = false}) {
     return TextFormField(
