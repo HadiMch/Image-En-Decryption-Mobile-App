@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:math' as math;
 import 'dart:convert';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/foundation.dart';
@@ -64,11 +65,10 @@ class ImageEncryptor {
   }
 
   Uint8List _randomBytes(int length) {
-    final rng = pc.FortunaRandom()
-      ..seed(pc.KeyParameter(
-        Uint8List.fromList(List.generate(32, (_) => DateTime.now().microsecond % 256)),
-      ));
-    return rng.nextBytes(length);
+    final secureRandom = math.Random.secure();
+    return Uint8List.fromList(
+      List<int>.generate(length, (_) => secureRandom.nextInt(256)),
+    );
   }
 
   static Future<Uint8List> _deriveKeyInIsolate(Map<String, dynamic> args) async {
