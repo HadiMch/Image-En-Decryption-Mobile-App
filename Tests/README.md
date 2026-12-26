@@ -3,6 +3,7 @@
 The active Flutter tests are in the root `test/` directory.
 
 Current automated coverage:
+- Basic Flutter widget-test harness smoke check (not full application UI coverage).
 - App-lock PBKDF2-HMAC-SHA-256 verifier creation and successful verification.
 - Incorrect-password rejection.
 - Backward compatibility with legacy unsalted SHA-256 app-lock values.
