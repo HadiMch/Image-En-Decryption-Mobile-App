@@ -35,7 +35,7 @@ PixelLock is an academic Flutter mobile application exploring password-protected
 
 ## Security Notice
 
-This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for generating the per-file salt and AES-GCM nonce. New history records no longer store password fingerprints, and the history screen removes legacy fingerprints when it loads. The previously published APK has not been rebuilt from these changes, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
+This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for per-file salts and AES-GCM nonces. The app-lock password now uses salted PBKDF2-HMAC-SHA-256 (600,000 iterations), with successful legacy SHA-256 logins upgraded in place. Encryption passwords are no longer stored in SharedPreferences; older raw password lists and password fingerprints are removed during migration. The previously published APK has not been rebuilt from these changes, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
 
 ## Academic Deliverables
 
