@@ -28,7 +28,9 @@ class ImageDecryptor {
 
     final file = File(path);
     final bytes = await file.readAsBytes();
-    if (utf8.decode(bytes.sublist(0, 4)) != _header) {
+    // SC01 header + 16-byte salt + 12-byte nonce + 16-byte GCM tag.
+    if (bytes.length < 4 + _saltLen + _ivLen + 16 ||
+        String.fromCharCodes(bytes.take(4)) != _header) {
       _showSnack(context, "❌ Not a valid encrypted file.");
       return null;
     }
