@@ -1,16 +1,21 @@
-# stega_cryption
+# PixelLock test materials
 
-A new Flutter project.
+The repository preserves the original academic submission layout. The Dart source is stored in
+`Source Code/`, the Flutter package manifest is stored in `Project Files/`, and the test
+placeholder is stored in this directory.
 
-## Getting Started
+`widget_test.dart` is the default Flutter counter-template smoke test. It is not a PixelLock
+feature test and must not be counted as application security or encryption coverage.
 
-This project is a starting point for a Flutter application.
+The repository is not currently arranged as a directly runnable Flutter package. Before running
+Flutter tests, restore the source and platform files into a conventional Flutter project layout,
+then add application-specific tests for at least:
 
-A few resources to get you started if this is your first Flutter project:
+- Secure random salt and AES-GCM nonce generation.
+- Successful encryption/decryption round trips.
+- Wrong-password and tampered-ciphertext rejection.
+- Truncated and malformed encrypted-file rejection.
+- Legacy history migration and absence of stored password fingerprints.
+- File-write failure and cancellation behavior.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Do not treat a successful starter-widget test as verification of the encryption implementation.
