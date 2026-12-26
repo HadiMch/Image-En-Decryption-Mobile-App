@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -37,16 +36,19 @@ class _LockScreenState extends State<LockScreen> {
     final isAvailable = await _isBiometricAvailable();
     final failedAttempts = await _storage.read(key: 'failedAttempts') ?? '0';
 
+    if (!mounted) return;
     setState(() {
-      _failedAttempts = int.parse(failedAttempts);
+      _failedAttempts = int.tryParse(failedAttempts) ?? 0;
       _savedHashedPassword = storedPassword;
       _canUseBiometrics = isAvailable;
       _isLoading = false;
     });
 
     final lockoutTime = await _storage.read(key: 'lockoutTime');
-    if (lockoutTime != null && int.parse(lockoutTime) > 0) {
-      _lockoutTime = int.parse(lockoutTime);
+    final remainingLockout = int.tryParse(lockoutTime ?? '0') ?? 0;
+    if (!mounted) return;
+    if (remainingLockout > 0) {
+      _lockoutTime = remainingLockout;
       _isLockedOut = true;
       _startLockoutTimer();
     }
@@ -113,12 +115,14 @@ class _LockScreenState extends State<LockScreen> {
 
   void _startLockoutTimer() async {
     while (_lockoutTime > 0) {
-      await Future.delayed(Duration(seconds: 1));
+      await Future.delayed(const Duration(seconds: 1));
+      if (!mounted) return;
       setState(() => _lockoutTime--);
     }
     if (_lockoutTime == 0) {
       _isLockedOut = false;
       await _storage.write(key: 'lockoutTime', value: '0');
+      if (!mounted) return;
       _showMessage('You can try again now.');
     }
   }
