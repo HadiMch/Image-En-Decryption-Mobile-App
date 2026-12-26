@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'lock_screen.dart';
-import 'password_setup_screen.dart';
 import 'my_home_page.dart';
 
 void main() {
@@ -16,7 +14,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
   bool _isUnlocked = false;
 
   void _showHomeScreen() {
