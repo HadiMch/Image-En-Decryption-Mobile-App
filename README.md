@@ -1,3 +1,5 @@
+[![PixelLock Flutter CI](https://github.com/HadiMch/Image-En-Decryption-Mobile-App/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/HadiMch/Image-En-Decryption-Mobile-App/actions/workflows/flutter.yml)
+
 # PixelLock — Image Encryption & Decryption
 
 PixelLock is an academic Flutter Android application for password-protected image encryption and
