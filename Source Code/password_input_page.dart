@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _usedNamesKey = 'used_names';
-const String _usedPasswordsKey = 'used_passwords';
 
 class PasswordInputPage extends StatefulWidget {
   const PasswordInputPage({super.key});
@@ -19,7 +18,6 @@ class _PasswordInputPageState extends State<PasswordInputPage> {
 
   bool _obscure = true;
   List<String> _usedNames = [];
-  List<String> _usedPasswords = [];
   double _passwordStrength = 0;
 
   @override
@@ -31,23 +29,35 @@ class _PasswordInputPageState extends State<PasswordInputPage> {
 
   Future<void> _loadUsedData() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _usedNames = prefs.getStringList(_usedNamesKey) ?? [];
-      _usedPasswords = prefs.getStringList(_usedPasswordsKey) ?? [];
     });
+
+    // Remove passwords persisted by older versions. Passwords must never be
+    // retained in preferences, even as a "used password" list.
+    await prefs.remove('used_passwords');
   }
 
-  Future<void> _saveUsedData() async {
+  Future<void> _saveUsedNames() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_usedNamesKey, _usedNames);
-    await prefs.setStringList(_usedPasswordsKey, _usedPasswords);
+    await prefs.remove('used_passwords');
   }
 
-  void _submit() {
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
       _usedNames.add(_nameController.text.trim());
-      _usedPasswords.add(_passwordController.text.trim());
-      _saveUsedData();
+      await _saveUsedNames();
+      if (!mounted) return;
       Navigator.pop(context, {
         "name": _nameController.text.trim(),
         "password": _passwordController.text.trim(),
@@ -74,8 +84,7 @@ class _PasswordInputPageState extends State<PasswordInputPage> {
         _passwordController.text.isNotEmpty &&
         _confirmController.text == _passwordController.text &&
         _passwordStrength >= 0.75 &&
-        !_usedNames.contains(_nameController.text.trim()) &&
-        !_usedPasswords.contains(_passwordController.text.trim());
+        !_usedNames.contains(_nameController.text.trim());
   }
 
   Color _getStrengthColor(double strength) {
@@ -130,7 +139,6 @@ class _PasswordInputPageState extends State<PasswordInputPage> {
                   if (!RegExp(r'[A-Z]').hasMatch(val)) return "Must contain at least one uppercase letter";
                   if (!RegExp(r'\d').hasMatch(val)) return "Must contain at least one number";
                   if (!RegExp(r'[!@#\$&*~_\-]').hasMatch(val)) return "Must contain at least one special character";
-                  if (_usedPasswords.contains(val.trim())) return "This password is already used";
                   return null;
                 },
               ),
