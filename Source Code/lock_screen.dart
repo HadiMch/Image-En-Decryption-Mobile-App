@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:crypto/crypto.dart';
+import 'password_verifier.dart';
 import 'password_setup_screen.dart';
 import 'my_home_page.dart';
 
@@ -70,13 +71,26 @@ class _LockScreenState extends State<LockScreen> {
     didAuth ? _navigateToHome() : _showMessage('❌ Biometric authentication failed');
   }
 
-  String _hashPassword(String input) => sha256.convert(utf8.encode(input)).toString();
+  Future<void> _checkPassword() async {
+    if (_isLockedOut || _savedHashedPassword == null) return;
 
-  void _checkPassword() async {
-    if (_isLockedOut) return;
+    final password = _passwordCtrl.text;
+    final stored = _savedHashedPassword!;
+    final valid = await compute(verifyPasswordInBackground, {
+      'password': password,
+      'encoded': stored,
+    });
 
-    if (_hashPassword(_passwordCtrl.text.trim()) == _savedHashedPassword) {
-      _resetFailedAttempts();
+    if (!mounted) return;
+    if (valid) {
+      // Upgrade old unsalted SHA-256 values after a successful unlock.
+      if (!PasswordVerifier.isCurrent(stored)) {
+        final upgraded = await compute(hashPasswordInBackground, password);
+        await _storage.write(key: 'appPassword', value: upgraded);
+        _savedHashedPassword = upgraded;
+      }
+      await _resetFailedAttempts();
+      if (!mounted) return;
       _navigateToHome();
     } else {
       _failedAttempts++;
@@ -109,9 +123,15 @@ class _LockScreenState extends State<LockScreen> {
     }
   }
 
-  void _resetFailedAttempts() async {
+  Future<void> _resetFailedAttempts() async {
     _failedAttempts = 0;
     await _storage.write(key: 'failedAttempts', value: '0');
+  }
+
+  @override
+  void dispose() {
+    _passwordCtrl.dispose();
+    super.dispose();
   }
 
   void _navigateToHome() {
