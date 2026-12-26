@@ -1,0 +1,34 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-plugins-dependencies.tmp
+*.iml
+
+# Android / Gradle
+**/local.properties
+**/.gradle/
+**/gradle-wrapper.jar
+**/captures/
+**/GeneratedPluginRegistrant.java
+android/key.properties
+**/*.jks
+**/*.keystore
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
