@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'dart:convert';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/foundation.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:pointycastle/export.dart' as pc;
 
 class ImageEncryptor {
@@ -21,8 +20,6 @@ class ImageEncryptor {
         Function(double)? onProgress,
       }) async {
     try {
-      if (!await _hasStoragePermission()) return null;
-
       final salt = _randomBytes(_saltLength);
       final iv = _randomBytes(_ivLength);
       final imageBytes = await imageFile.readAsBytes();
@@ -54,14 +51,6 @@ class ImageEncryptor {
       debugPrint("❌ Encryption error: $e\n$stack");
       return null;
     }
-  }
-
-  Future<bool> _hasStoragePermission() async {
-    if (!Platform.isAndroid) return true;
-
-    final storage = await Permission.storage.request();
-    final manage = await Permission.manageExternalStorage.request();
-    return storage.isGranted || manage.isGranted;
   }
 
   Uint8List _randomBytes(int length) {
