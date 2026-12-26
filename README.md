@@ -41,7 +41,7 @@ flutter run
 
 ## Security Notice
 
-This repository is an academic project and should be treated as experimental, not as a production-ready security product. The currently published encryption implementation requires a security review and correction of its random-number generation before it is suitable for protecting sensitive files. Do not use it as the sole protection for confidential or irreplaceable images.
+This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for generating the per-file salt and AES-GCM nonce. The previously published APK has not been rebuilt from this change, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
 
 ## Academic Deliverables
 
