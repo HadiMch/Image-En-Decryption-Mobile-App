@@ -44,7 +44,7 @@ decryption, local file handling, and optional biometric app access.
 5. Run:
    ```bash
    flutter pub get
-   flutter analyze
+   flutter analyze --no-fatal-infos
    flutter test
    flutter run
    ```
