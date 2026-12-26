@@ -8,7 +8,7 @@ PixelLock is an academic Flutter mobile application exploring password-protected
 - Protect image data using a password-derived key
 - Decrypt a previously encrypted file with the correct password
 - Save and retrieve files locally
-- Track basic encryption/decryption activity
+- Track encryption activity without storing passwords or password fingerprints
 - Provide optional biometric authentication where supported
 
 ## Technology
@@ -41,7 +41,7 @@ flutter run
 
 ## Security Notice
 
-This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for generating the per-file salt and AES-GCM nonce. The previously published APK has not been rebuilt from this change, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
+This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for generating the per-file salt and AES-GCM nonce. New history records no longer store password fingerprints, and the history screen removes legacy fingerprints when it loads. The previously published APK has not been rebuilt from these changes, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
 
 ## Academic Deliverables
 
