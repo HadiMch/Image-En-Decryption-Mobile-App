@@ -31,7 +31,6 @@ dependencies:
   flutter:
     sdk: flutter
   image_picker: ^1.0.4
-  permission_handler: ^11.3.0
   path_provider: ^2.1.1
   encrypt: ^5.0.3
   crypto: ^3.0.6
@@ -40,8 +39,6 @@ dependencies:
   file_picker: ^10.1.2
   flutter_secure_storage: ^9.0.0
   shared_preferences: ^2.2.2
-  image: ^4.5.4
-  steganograph: ^2.0.0
   local_auth: ^2.1.6
 
   # The following adds the Cupertino Icons font to your application.
