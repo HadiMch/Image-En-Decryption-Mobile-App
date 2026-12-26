@@ -15,7 +15,8 @@ then add application-specific tests for at least:
 - Successful encryption/decryption round trips.
 - Wrong-password and tampered-ciphertext rejection.
 - Truncated and malformed encrypted-file rejection.
-- Legacy history migration and absence of stored password fingerprints.
+- Salted PBKDF2 app-lock password creation, verification, and legacy SHA-256 migration.
+- Legacy history migration and absence of stored passwords or password fingerprints.
 - File-write failure and cancellation behavior.
 
 Do not treat a successful starter-widget test as verification of the encryption implementation.
