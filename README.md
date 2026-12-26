@@ -30,14 +30,8 @@ PixelLock is an academic Flutter mobile application exploring password-protected
 
 1. Install the Flutter SDK and Android development toolchain.
 2. Clone this repository.
-3. Open the Flutter project directory and run:
-
-```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run
-```
+3. Note that this academic repository preserves the original submission layout: the package manifest is under `Project Files/`, while the Dart application files are under `Source Code/`. It is not currently arranged as a directly runnable, conventional Flutter package (`lib/` and platform project directories are not colocated with the manifest).
+4. Restore the application files and required Android project structure into a clean Flutter project before running `flutter pub get`, `flutter analyze`, `flutter test`, or `flutter run`. The repository's current `Tests/widget_test.dart` is the untouched Flutter counter starter test, not an application regression suite.
 
 ## Security Notice
 
