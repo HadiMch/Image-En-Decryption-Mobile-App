@@ -37,7 +37,7 @@ dependencies:
   pointycastle: ^3.9.1
   intl: ^0.20.2
   file_picker: ^10.1.2
-  flutter_secure_storage: ^9.0.0
+  flutter_secure_storage: ^10.3.4
   shared_preferences: ^2.2.2
   local_auth: ^2.1.6
 
