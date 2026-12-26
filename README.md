@@ -1,86 +1,53 @@
-# 🔐 PixelLock – Image Encryption & Decryption App
+# PixelLock — Image Encryption & Decryption
 
-**PixelLock** is a highly secure, cross-platform mobile application built with **Flutter**, designed for advanced image encryption and decryption. The app combines modern cryptographic standards with strong access controls to ensure user privacy and data confidentiality.
+PixelLock is an academic Flutter mobile application exploring password-protected image encryption and decryption, with local file handling and optional device authentication features.
 
-PixelLock employs **AES-based encryption** with **auto-generated secure keys**, combined with **user-defined passwords** for multi-factor protection. Encrypted files are stored securely using **flutter_secure_storage** and **platform-level encryption APIs**, while sensitive credentials never leave the device. It also supports **optional biometric authentication** (fingerprint/face unlock) for seamless, secure access. The application architecture adheres to **best practices in secure coding**, data isolation, and encrypted storage—making it suitable for both personal and sensitive use cases.
+## What It Does
 
----
+- Select an image for encryption
+- Protect image data using a password-derived key
+- Decrypt a previously encrypted file with the correct password
+- Save and retrieve files locally
+- Track basic encryption/decryption activity
+- Provide optional biometric authentication where supported
 
+## Technology
 
-## 📱 Features
+- Flutter and Dart
+- AES-GCM encryption implementation
+- PBKDF2-HMAC-SHA-256 key derivation
+- Android platform integration
+- Local file handling and Flutter secure-storage-related packages
 
-- 🔒 Encrypt images with a user-defined password
-- 🔓 Decrypt and view previously encrypted images
-- 🧠 Local password management with secure storage
-- 🧾 History of encrypted/decrypted files
-- 🧩 Modular encryption and decryption engine
-- 🔐 Optional biometric unlock (if supported)
-- 📁 Save and manage encrypted files securely
+## Repository Layout
 
+- `Source Code/` — Dart application and encryption/decryption implementation
+- `Project Files/` — Flutter project configuration
+- `Tests/` — test project materials
+- `Report + Presentation/` — academic report and presentation
 
----
+## Run Locally
 
-## 🚀 Tech Stack
+1. Install the Flutter SDK and Android development toolchain.
+2. Clone this repository.
+3. Open the Flutter project directory and run:
 
-- **Flutter** – Cross-platform development
-- **Dart** – Core application logic
-- **flutter_secure_storage** – Secure data storage
-- **image_picker** – Select images from gallery or camera
-- **path_provider** – File system access
-- **shared_preferences** – Lightweight user config storage
-- **local_auth** – Biometric authentication (optional)
-- **Custom encryption logic** – in `image_encryptor.dart` / `image_decryptor.dart`
-
----
-
-
-## 📁 Key Project Structure
-
-lib/
-├── main.dart # App entry point
-├── my_home_page.dart # Main UI screen
-├── lock_screen.dart # App locking mechanism
-├── image_encryptor.dart # Image encryption logic
-├── image_decryptor.dart # Image decryption logic
-├── password_input_page.dart # Password entry screen
-├── password_setup_screen.dart # Setup password screen
-├── image_controller.dart # Image state controller
-├── history_page.dart # View encryption/decryption history
-
-Other folders:
-- `android/`, `ios/`, `linux/`, `web/`, `windows/` – Platform-specific files
-- `pubspec.yaml` – App dependencies
-- `assets/`, `native_assets/` – Static files and external packages
-
----
-
-
-## 🛠️ Getting Started
-
-
-### Prerequisites
-- Flutter SDK installed
-- Android Studio or VS Code
-- Emulator/device for testing
-
-
-### Run the App
 ```bash
 flutter pub get
+flutter analyze
+flutter test
 flutter run
-📄 Report & Presentation
-📘 Full project report: Hadi Mcheimech-42130168- CSCI490-REPORT.docx
+```
 
+## Security Notice
 
-🖥️ Project presentation: Pixel-Lock- Presentation.pptx
+This repository is an academic project and should be treated as experimental, not as a production-ready security product. The currently published encryption implementation requires a security review and correction of its random-number generation before it is suitable for protecting sensitive files. Do not use it as the sole protection for confidential or irreplaceable images.
 
+## Academic Deliverables
 
-📄 License
-This project is licensed as proprietary.
-All rights reserved. You may not use, copy, modify, or distribute any part of this code without express permission from the author.
+- [Project report (DOCX)](Report%20%2B%20Presentation/Hadi%20Mcheimech-42130168-%20CSCI490-REPORT.docx)
+- [Project presentation (PPTX)](Report%20%2B%20Presentation/Pixel-Lock-%20Presentation.pptx)
 
+## Author
 
-👨‍💻 Author
-Hadi Mcheimech
-Developed as part of the CSCI490 Graduation Project – 2025
----
+**Hadi Mcheimech** — [GitHub](https://github.com/HadiMch) · [LinkedIn](https://www.linkedin.com/in/hadi-mcheimech-a23791309)
