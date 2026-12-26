@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'image_encryptor.dart';
@@ -104,13 +103,11 @@ class ImageController {
 
       if (savedPath != null) {
         // ✅ Store history
-        final hashedPassword = sha256.convert(utf8.encode(password)).toString();
         final prefs = await SharedPreferences.getInstance();
         final history = prefs.getStringList('encryptionHistory') ?? [];
 
         final newEntry = jsonEncode({
           'name': imageName,
-          'hashedPassword': hashedPassword,
           'timestamp': DateTime.now().toIso8601String(),
           'path': savedPath,
         });
