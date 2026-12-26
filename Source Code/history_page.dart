@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -24,7 +23,24 @@ class _HistoryPageState extends State<HistoryPage> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList('encryptionHistory') ?? [];
-    _all = raw.map((e) => jsonDecode(e) as Map<String, dynamic>).toList().reversed.toList();
+    final records = raw
+        .map((entry) => jsonDecode(entry) as Map<String, dynamic>)
+        .toList();
+
+    // Remove legacy password fingerprints from locally persisted history.
+    var migrated = false;
+    for (final record in records) {
+      if (record.remove('hashedPassword') != null) migrated = true;
+    }
+    if (migrated) {
+      await prefs.setStringList(
+        'encryptionHistory',
+        records.map((record) => jsonEncode(record)).toList(),
+      );
+    }
+
+    _all = records.reversed.toList();
+    if (!mounted) return;
     _filter();
   }
 
@@ -78,12 +94,6 @@ class _HistoryPageState extends State<HistoryPage> {
       _date = picked;
       _filter();
     }
-  }
-
-  Future<void> _copy(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Copied to clipboard"), duration: Duration(seconds: 2)));
   }
 
   Widget _row(IconData icon, String label, String value, {VoidCallback? onLong}) {
@@ -170,8 +180,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _row(Icons.image, "Name", h['name']),
-                        _row(Icons.lock, "Hash", "${h['hashedPassword'].substring(0, 20)}...",
-                            onLong: () => _copy(h['hashedPassword'])),
+                        _row(Icons.lock, "Password", "Never stored in history"),
                         _row(Icons.folder, "Folder",
                             h['path']?.replaceAll(RegExp(r'/[^/]+$'), '') ?? ''),
                         _row(Icons.access_time, "Time", h['timestamp']),
