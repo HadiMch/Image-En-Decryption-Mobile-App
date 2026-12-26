@@ -1,41 +1,72 @@
 # PixelLock — Image Encryption & Decryption
 
-PixelLock is an academic Flutter mobile application exploring password-protected image encryption and decryption, with local file handling and optional device authentication features.
+PixelLock is an academic Flutter Android application for password-protected image encryption and
+decryption, local file handling, and optional biometric app access.
 
-## What It Does
+## Features
 
-- Select an image for encryption
-- Protect image data using a password-derived key
-- Decrypt a previously encrypted file with the correct password
-- Save and retrieve files locally
-- Track encryption activity without storing passwords or password fingerprints
-- Provide optional biometric authentication where supported
+- Select an image and encrypt it into the app's `.enc` file format
+- AES-GCM authenticated encryption with a password-derived key
+- Decrypt encrypted images using the correct password
+- Local encryption history without retaining encryption passwords
+- Optional biometric authentication for the app lock
 
 ## Technology
 
 - Flutter and Dart
-- AES-GCM encryption implementation
-- PBKDF2-HMAC-SHA-256 key derivation
+- AES-GCM
+- PBKDF2-HMAC-SHA-256
 - Android platform integration
-- Local file handling and Flutter secure-storage-related packages
+- Flutter Secure Storage and SharedPreferences
 
 ## Repository Layout
 
-- `Source Code/` — Dart application and encryption/decryption implementation
-- `Project Files/` — Flutter project configuration
-- `Tests/` — test project materials
+- `lib/` — Flutter application source
+- `test/` — active Flutter unit tests
+- `android-template/` — PixelLock Android manifest and FragmentActivity template
 - `Report + Presentation/` — academic report and presentation
+- `Tests/README.md` — test coverage notes
 
 ## Run Locally
 
-1. Install the Flutter SDK and Android development toolchain.
-2. Clone this repository.
-3. Note that this academic repository preserves the original submission layout: the package manifest is under `Project Files/`, while the Dart application files are under `Source Code/`. It is not currently arranged as a directly runnable, conventional Flutter package (`lib/` and platform project directories are not colocated with the manifest).
-4. Restore the application files and required Android project structure into a clean Flutter project before running `flutter pub get`, `flutter analyze`, `flutter test`, or `flutter run`. The repository's current `Tests/widget_test.dart` is the untouched Flutter counter starter test, not an application regression suite.
+1. Install the Flutter SDK (Dart SDK 3.7.2 or newer) and Java 17.
+2. Clone this repository and open its root directory.
+3. Generate the Android platform scaffolding:
+   ```bash
+   flutter create --platforms=android --project-name stega_cryption .
+   ```
+4. Apply the PixelLock Android templates. In PowerShell:
+   ```powershell
+   Copy-Item .\android-template\AndroidManifest.xml .\android\app\src\main\AndroidManifest.xml
+   New-Item -ItemType Directory -Force .\android\app\src\main\kotlin\com\example\stega_cryption | Out-Null
+   Copy-Item .\android-template\MainActivity.kt .\android\app\src\main\kotlin\com\example\stega_cryption\MainActivity.kt
+   ```
+5. Run:
+   ```bash
+   flutter pub get
+   flutter analyze
+   flutter test
+   flutter run
+   ```
+
+GitHub Actions runs the same setup, analyzes the Dart source, executes the app-lock password
+verifier tests, builds a debug APK, and uploads that APK as a workflow artifact. The debug APK is
+for testing only and is not a signed production release.
 
 ## Security Notice
 
-This repository is an academic project, not a production-certified security product. The published Dart source now uses Dart's secure random source for per-file salts and AES-GCM nonces. The app-lock password now uses salted PBKDF2-HMAC-SHA-256 (600,000 iterations), with successful legacy SHA-256 logins upgraded in place. Encryption passwords are no longer stored in SharedPreferences; older raw password lists and password fingerprints are removed during migration. The previously published APK has not been rebuilt from these changes, and the complete encryption, file-format, key-derivation, and platform-security implementation has not yet received an independent security review. Do not use the existing APK or source as the sole protection for confidential or irreplaceable images.
+This is an academic project, not a production-certified security product. The source uses
+cryptographically secure random bytes for per-file salts and AES-GCM nonces. The app-lock password
+uses salted PBKDF2-HMAC-SHA-256 with 600,000 iterations; successful legacy SHA-256 app-lock
+logins are upgraded in place. Encryption passwords are no longer persisted in SharedPreferences,
+and legacy raw password lists and password fingerprints are removed during migration.
+
+The existing encrypted-file format uses PBKDF2-HMAC-SHA-256 with 100,000 iterations for image
+keys. That legacy format does not record the iteration count, so changing it requires a versioned
+file-format migration to preserve compatibility with existing encrypted files. The current
+automated tests cover the app-lock password verifier, not the complete encryption/decryption
+pipeline. An independent security review has not been completed. Do not rely on this academic
+project as the sole protection for confidential or irreplaceable files.
 
 ## Academic Deliverables
 
